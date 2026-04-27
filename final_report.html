@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MicroGrad — Final Semester Project Report (APA 7)</title>
+    <style>
+      /* APA 7 (student paper) approximation for HTML/PDF export */
+      :root {
+        --ink: #111827;
+        --muted: #374151;
+        --rule: #e5e7eb;
+        --codebg: #f3f4f6;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: var(--ink);
+        font-family: "Times New Roman", Times, serif;
+        font-size: 12pt;
+        line-height: 2; /* double-spaced */
+      }
+
+      /* Page layout (matches typical APA margins) */
+      .page {
+        max-width: 8.5in;
+        margin: 0 auto;
+        padding: 1in;
+      }
+
+      /* Title page */
+      .title-page {
+        min-height: 10in;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+      }
+      .title {
+        font-weight: 700;
+        font-size: 14pt;
+        margin: 0 0 12px;
+      }
+      .subtitle { margin: 0 0 18px; }
+      .byline { margin: 0; }
+
+      /* Table of contents */
+      .toc h1 { margin: 0 0 12px; text-align: center; font-size: 14pt; font-weight: 700; }
+      .toc ul { list-style: none; padding: 0; margin: 0; }
+      .toc li { margin: 6px 0; }
+      .toc a { color: var(--ink); text-decoration: none; }
+      .toc a:hover { text-decoration: underline; }
+      .note { color: var(--muted); font-size: 11pt; line-height: 1.5; }
+
+      /* Headings (APA heading-like) */
+      h1.section {
+        font-size: 14pt;
+        font-weight: 700;
+        text-align: center; /* APA Level 1 */
+        margin: 22px 0 10px;
+      }
+      h2.subsection {
+        font-size: 12pt;
+        font-weight: 700; /* APA Level 2 */
+        text-align: left;
+        margin: 16px 0 6px;
+      }
+      h3.subsubsection {
+        font-size: 12pt;
+        font-weight: 700;
+        font-style: italic; /* APA Level 3-ish */
+        text-align: left;
+        margin: 14px 0 6px;
+      }
+
+      p { margin: 0 0 10px; }
+      ul { margin: 0 0 10px; padding-left: 24px; }
+      li { margin: 4px 0; }
+
+      pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      pre {
+        margin: 10px 0;
+        padding: 10px 12px;
+        background: var(--codebg);
+        border: 1px solid var(--rule);
+        overflow: auto;
+        line-height: 1.35; /* code blocks are not double-spaced */
+        font-size: 11pt;
+      }
+
+      /* Figures (use only the two provided PNGs) */
+      figure { margin: 12px 0 16px; }
+      figure img { width: 100%; height: auto; border: 1px solid var(--rule); display: block; }
+      figcaption { margin-top: 6px; font-size: 12pt; line-height: 1.5; }
+      .fig-num { font-weight: 700; display: block; }
+      .fig-title { font-style: italic; display: block; }
+
+      hr { border: none; border-top: 1px solid var(--rule); margin: 18px 0; }
+
+      /* Printing */
+      @media print {
+        @page { margin: 1in; }
+        .page { padding: 0; max-width: none; }
+        a { color: var(--ink); }
+        figure, pre { page-break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Title Page -->
+    <div class="page title-page" id="title-page">
+      <p class="title">MicroGrad: Educational Autograd Engine and Tiny Neural Network Library</p>
+      <p class="subtitle">Final Semester Project Report (APA 7th Edition — Student Paper Format)</p>
+      <p class="byline">Student Name</p>
+      <p class="byline">Institution / Department</p>
+      <p class="byline">Course (Section)</p>
+      <p class="byline">Instructor</p>
+      <p class="byline">Due Date</p>
+      <p class="note" style="margin-top: 18px;">
+        When exporting to PDF, enable browser “Headers and footers” to include page numbers.
+      </p>
+    </div>
+
+    <!-- Table of Contents -->
+    <div class="page toc" id="table-of-contents">
+      <h1>Table of Contents</h1>
+      <ul>
+        <li><a href="#abstract">Abstract</a></li>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#requirements">Requirements</a></li>
+        <li><a href="#system-design">System Design</a></li>
+        <li><a href="#implementation">Implementation Overview</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#how-to-run">How to Run (Google Colab)</a></li>
+        <li><a href="#limitations">Limitations</a></li>
+        <li><a href="#conclusion">Conclusion</a></li>
+        <li><a href="#references">References</a></li>
+        <li><a href="#appendix">Appendix: Figure File Locations</a></li>
+      </ul>
+    </div>
+
+    <!-- Body -->
+    <div class="page">
+      <h1 class="section" id="abstract">Abstract</h1>
+      <p>
+        This project implements a minimal reverse-mode automatic differentiation (autograd) engine for scalar computation
+        and a compact neural network library (Neuron/Layer/MLP) built on top. The system constructs a computation graph
+        during the forward pass and computes gradients via backpropagation by traversing the graph in reverse topological
+        order. A demonstration trains a multilayer perceptron (MLP) on the two-moons dataset using hinge loss with L2
+        regularization and stochastic gradient descent (SGD), producing a learned decision boundary for binary
+        classification.
+      </p>
+
+      <h1 class="section" id="introduction">Introduction</h1>
+      <p>
+        Gradient-based optimization is fundamental to machine learning. Autograd systems automate derivative computation by
+        recording operations into a graph and applying the chain rule efficiently. micrograd is a deliberately small and
+        readable implementation intended for learning: it is scalar-valued and relies on Python loops, which keeps the core
+        ideas transparent at the cost of performance.
+      </p>
+
+      <h1 class="section" id="requirements">Requirements</h1>
+      <h2 class="subsection">Functional Requirements</h2>
+      <ul>
+        <li>Represent scalar values and gradients as nodes in a computation graph.</li>
+        <li>Support differentiable operations: addition, multiplication, power (scalar exponent), and ReLU.</li>
+        <li>Compute gradients from an output node using <code>.backward()</code> (reverse-mode autodiff).</li>
+        <li>Provide a minimal NN API (Neuron, Layer, MLP) with trainable parameters as <code>Value</code> nodes.</li>
+        <li>Train an MLP classifier on the two-moons dataset and report loss/accuracy during optimization.</li>
+      </ul>
+      <h2 class="subsection">Non-Functional Requirements</h2>
+      <ul>
+        <li>Code should be concise and readable for educational use.</li>
+        <li>Demo results should be reproducible by fixing random seeds.</li>
+        <li>Artifacts (figures) should be exportable for report submission.</li>
+      </ul>
+
+      <h1 class="section" id="system-design">System Design</h1>
+      <h2 class="subsection">Modules</h2>
+      <ul>
+        <li><code>micrograd/engine.py</code>: the <code>Value</code> scalar node and the autograd engine.</li>
+        <li><code>micrograd/nn.py</code>: neural network building blocks (Neuron/Layer/MLP).</li>
+        <li><code>demo.ipynb</code>: training demo on two-moons dataset.</li>
+      </ul>
+
+      <h2 class="subsection">Core Data Structure: Value</h2>
+      <p>
+        Each <code>Value</code> stores a scalar <code>data</code>, its accumulated gradient <code>grad</code>, references to parent
+        nodes (<code>_prev</code>), and a closure (<code>_backward</code>) implementing the local derivative rule. During backprop,
+        gradients are accumulated into parents by applying the chain rule.
+      </p>
+
+      <h1 class="section" id="implementation">Implementation Overview</h1>
+      <h2 class="subsection">Forward Graph Construction</h2>
+      <p>
+        Operator overloads (e.g., <code>__add__</code>, <code>__mul__</code>) create new <code>Value</code> nodes and attach backward
+        functions that map the output gradient to each input.
+      </p>
+      <pre><code>def __mul__(self, other):
+    other = other if isinstance(other, Value) else Value(other)
+    out = Value(self.data * other.data, (self, other), '*')
+
+    def _backward():
+        self.grad += other.data * out.grad
+        other.grad += self.data * out.grad
+    out._backward = _backward
+    return out</code></pre>
+
+      <h2 class="subsection">Backward Pass (Reverse Topological Order)</h2>
+      <p>
+        The method <code>Value.backward()</code> performs a DFS-based topological ordering from the output node to leaves,
+        then traverses the list in reverse order, calling each node’s <code>_backward()</code> function.
+      </p>
+
+      <h2 class="subsection">MLP Training Loop</h2>
+      <p>
+        The demo trains using hinge loss with L2 regularization and SGD. The loop <code>for k in range(100)</code> runs 100
+        steps (k = 0..99), printing loss and accuracy each step.
+      </p>
+
+      <h1 class="section" id="results">Results</h1>
+      <h2 class="subsection">Model Summary Output</h2>
+      <pre><code>MLP of [Layer of [ReLUNeuron(2), ...], Layer of [ReLUNeuron(16), ...], Layer of [LinearNeuron(16)]]
+number of parameters 337</code></pre>
+
+      <h2 class="subsection">Figures</h2>
+      <p class="note">
+        This report intentionally uses only the two provided PNG figures (Image #1 and Image #2). No other images are embedded.
+      </p>
+
+      <figure>
+        <img src="report_assets/figure1_moons_dataset.png" alt="Two-moons dataset plot" />
+        <figcaption>
+          <span class="fig-num">Figure 1</span>
+          <span class="fig-title">Two-moons dataset scatter plot (exported from Colab).</span>
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="report_assets/figure2_decision_boundary.png" alt="Decision boundary plot" />
+        <figcaption>
+          <span class="fig-num">Figure 2</span>
+          <span class="fig-title">MLP decision boundary on the two-moons dataset (exported from Colab).</span>
+        </figcaption>
+      </figure>
+
+      <h1 class="section" id="how-to-run">How to Run (Google Colab)</h1>
+      <h2 class="subsection">Recommended Colab Setup</h2>
+      <pre><code>!pip -q install micrograd numpy matplotlib scikit-learn</code></pre>
+      <p>
+        Open <code>demo.ipynb</code> in Colab, run all cells top-to-bottom, then save the two plots as PNG files and place
+        them in the repository under the paths listed in the Appendix.
+      </p>
+
+      <h1 class="section" id="limitations">Limitations</h1>
+      <ul>
+        <li>Scalar-only engine: model inference and decision-boundary evaluation can be slow on dense meshes.</li>
+        <li>Not intended for production training; designed for educational clarity.</li>
+      </ul>
+
+      <h1 class="section" id="conclusion">Conclusion</h1>
+      <p>
+        micrograd demonstrates the essential mechanics of reverse-mode autodiff and how a neural network can be trained
+        with backpropagation using a compact set of primitives. The demo results confirm that the learned model can
+        separate the two-moons dataset and produce a meaningful decision boundary.
+      </p>
+
+      <h1 class="section" id="references">References</h1>
+      <p class="note">
+        Replace these placeholders with formal APA 7 references if your instructor requires citations.
+      </p>
+      <ul>
+        <li>Karpathy, A. (n.d.). <em>micrograd</em> [Source code].</li>
+        <li>Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. <em>Journal of Machine Learning Research</em>.</li>
+        <li>PyTorch Contributors. (n.d.). <em>PyTorch</em> (autograd reference).</li>
+      </ul>
+
+      <h1 class="section" id="appendix">Appendix: Figure File Locations</h1>
+      <p>
+        Save your two PNG files (Image #1 and Image #2) into the repository at these exact paths so the HTML can load them:
+      </p>
+      <ul>
+        <li><code>report_assets/figure1_moons_dataset.png</code> (use your Image #1)</li>
+        <li><code>report_assets/figure2_decision_boundary.png</code> (use your Image #2)</li>
+      </ul>
+      <p class="note">
+        Tip (Colab): right-click the output plot → “Save image as…” → rename to the filenames above.
+      </p>
+    </div>
+  </body>
+</html>
+
